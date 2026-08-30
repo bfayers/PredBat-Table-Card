@@ -2065,6 +2065,7 @@ getTimeframeForOverride(timeString) {
                     }
                         
                     stateText = theItem.value.replace(/[↘↗→ⅎ🐌⚠]/g, '').trim();
+					theItem.value = theItem.value.replace(stateText, '').trim();
                     
                     let weatherAlert = ``;
                     if(theItem.value.includes("⚠"))
@@ -2084,7 +2085,8 @@ getTimeframeForOverride(timeString) {
                         let tooltip = "Running Normally";
                         additionalArrow = `<ha-icon icon="mdi:home-lightning-bolt" title="${tooltip}" style="--mdc-icon-size: 22px;"></ha-icon>`;
                         newCell.setAttribute('style', `color: ${theItem.color}`);
-                    } else if(stateText === "Discharge" || stateText === "Export"){
+                    }
+					if(stateText === "Discharge" || stateText === "Export"){
                             
                             // use force discharge icon
                             let tooltip = "Planned Export";
@@ -2907,7 +2909,7 @@ convertTimeStampToFriendly(timestamp){
         
         // Use Predbat-supplied state colors (v8.47+ with state_text / state_color)
         // or fall back to the old "state" field
-        let stateText = row.state_text || row.state || "";
+        let stateText = row.state || "";
         let stateColor = row.state_color || color;
         let state2Text = row.state2_text || null;
         let state2Color = row.state2_color || null;
@@ -2922,6 +2924,8 @@ convertTimeStampToFriendly(timestamp){
         
         // Use soc_sym from Predbat (v8.47+) or compute it
         let socSym = row.soc_sym || "";
+		let parser = new DOMParser();
+		socSym = parser.parseFromString(socSym, "text/html").body.textContent || "";
         if (!socSym) {
             const arrowGroups = {
               "→": ["Demand", "FrzExp"],
